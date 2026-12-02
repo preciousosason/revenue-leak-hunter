@@ -1,1 +1,189 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Service cart | Leakendia</title><link rel="stylesheet" href="/pages/marketplace/cart.css"></head><body><main class="cart-shell"><a href="/marketplace">← Marketplace</a><h1>Your service cart</h1><p>Prices are indicative. Final terms will be agreed through consultation.</p><p id="cart-status" role="status"></p><div id="cart-items"></div><button id="cart-next" type="button">Sign in to save cart</button><label for="request-requirements">Project requirements</label><textarea id="request-requirements" maxlength="5000" rows="5"></textarea><p>Submitting a request does not create a payment obligation.</p></main><script type="module" src="/pages/marketplace/cart.js"></script></body></html>
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,follow">
+    <meta name="theme-color" content="#080808">
+    <title>Your Cart | Leakendia</title>
+
+    <link rel="stylesheet" href="/global/variables.css">
+    <link rel="stylesheet" href="/global/global.css">
+    <link rel="stylesheet" href="/global/responsive.css">
+    <link rel="stylesheet" href="/pages/marketplace/cart.css">
+</head>
+
+<body data-page="marketplace">
+    <div id="navbar" class="component"></div>
+
+    <main class="cart-page" id="main-content">
+        <div class="cart-container">
+
+            <header class="cart-header">
+                <a class="cart-back" href="/marketplace">
+                    <span aria-hidden="true">←</span> Back to marketplace
+                </a>
+
+                <p class="cart-eyebrow">LEAKENDIA / YOUR SELECTION</p>
+
+                <div class="cart-heading-row">
+                    <div>
+                        <h1>Your service <span>cart.</span></h1>
+                        <p class="cart-intro">
+                            Review your selected services and tell us what
+                            you want to achieve. We'll take it from there.
+                        </p>
+                    </div>
+
+                    <div class="cart-count-display">
+                        <span id="cart-item-count">0</span>
+                        <small>ITEMS</small>
+                    </div>
+                </div>
+            </header>
+
+            <div class="cart-layout">
+                <section class="cart-main-column">
+                    <div class="cart-section-heading">
+                        <div>
+                            <p class="cart-section-kicker">YOUR SELECTION</p>
+                            <h2>Selected services</h2>
+                        </div>
+
+                        <a href="/marketplace" class="cart-add-more">
+                            + Add more services
+                        </a>
+                    </div>
+
+                    <div id="cart-status" class="cart-status" role="status"
+                         aria-live="polite"></div>
+
+                    <div id="cart-items" class="cart-items"></div>
+
+                    <section class="cart-requirements">
+                        <div class="cart-section-heading">
+                            <div>
+                                <p class="cart-section-kicker">PROJECT CONTEXT</p>
+                                <h2>Tell us about your project</h2>
+                            </div>
+                        </div>
+
+                        <p class="cart-field-description">
+                            Share your goals, current challenges, website,
+                            or anything we should understand before reviewing
+                            your request. You can also provide more details
+                            later through your Private Portal.
+                        </p>
+
+                        <label for="request-requirements">
+                            Project requirements
+                            <span>OPTIONAL</span>
+                        </label>
+
+                        <textarea
+                            id="request-requirements"
+                            maxlength="5000"
+                            rows="7"
+                            placeholder="Example: We run an ecommerce store and want to improve organic traffic and product-page conversions..."
+                        ></textarea>
+
+                        <div class="cart-character-count">
+                            <span>More context helps us prepare a better response.</span>
+                            <span id="requirements-count">0 / 5000</span>
+                        </div>
+                    </section>
+                </section>
+
+                <aside class="cart-summary">
+                    <div class="cart-summary-top">
+                        <p class="cart-section-kicker">REQUEST SUMMARY</p>
+                        <h2>Next steps</h2>
+                        <p>
+                            This is a service enquiry, not an instant purchase.
+                        </p>
+                    </div>
+
+                    <div class="cart-summary-details">
+                        <div class="cart-summary-line">
+                            <span>Selected items</span>
+                            <strong id="summary-quantity">0</strong>
+                        </div>
+
+                        <div class="cart-summary-line">
+                            <span>One-time estimate</span>
+                            <strong id="summary-one-time">—</strong>
+                        </div>
+
+                        <div class="cart-summary-line">
+                            <span>Weekly services</span>
+                            <strong id="summary-weekly">—</strong>
+                        </div>
+
+                        <div class="cart-summary-line cart-summary-total">
+                            <span>Estimate</span>
+                            <strong id="summary-total">To be confirmed</strong>
+                        </div>
+                    </div>
+
+                    <p class="cart-summary-disclaimer">
+                        Displayed prices are estimates. Final scope, pricing,
+                        delivery and terms are confirmed after consultation.
+                        Custom quotations may apply.
+                    </p>
+
+                    <div class="cart-next-steps">
+                        <h3>What happens next?</h3>
+
+                        <ol>
+                            <li>
+                                <span>01</span>
+                                <div>
+                                    <strong>Submit your request</strong>
+                                    <p>Send us your selected services and requirements.</p>
+                                </div>
+                            </li>
+
+                            <li>
+                                <span>02</span>
+                                <div>
+                                    <strong>We review your needs</strong>
+                                    <p>Our team reviews the scope and follows up if needed.</p>
+                                </div>
+                            </li>
+
+                            <li>
+                                <span>03</span>
+                                <div>
+                                    <strong>Discuss your quotation</strong>
+                                    <p>Continue the conversation in your Private Portal.</p>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+
+                    <button id="cart-next" class="cart-submit" type="button" disabled>
+                        Sign in to submit request <span aria-hidden="true">→</span>
+                    </button>
+
+                    <p id="cart-auth-note" class="cart-auth-note">
+                        You'll need a Leakendia account to submit a request.
+                        Your guest cart will be carried through sign-in.
+                    </p>
+
+                    <div class="cart-trust-note">
+                        <span aria-hidden="true">✓</span>
+                        No payment is collected at this stage.
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <div id="footer" class="component"></div>
+
+    <script src="/config/component-loader.js"></script>
+    <script src="/config/page-loader.js"></script>
+    <script type="module" src="/pages/marketplace/cart.js"></script>
+</body>
+</html>

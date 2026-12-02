@@ -1,5 +1,29 @@
+
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808"><title>Digital Services Marketplace | Leakendia</title><meta name="description" content="Explore Leakendia services for search visibility, conversion optimization and digital growth."><link rel="canonical" href="https://leakendia.com/marketplace"><link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/global/variables.css"><link rel="stylesheet" href="/global/global.css"><link rel="stylesheet" href="/global/responsive.css"><link rel="stylesheet" href="/pages/marketplace/marketplace-page.css"><!-- LEAKENDIA META START -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080808">
+
+    <title>Digital Services Marketplace | Leakendia</title>
+
+    <meta
+        name="description"
+        content="Explore Leakendia services for search visibility, conversion optimization and digital growth."
+    >
+
+    <link rel="canonical" href="https://leakendia.com/marketplace">
+    <link rel="icon" href="/favicon.png">
+
+    <!-- Global styles -->
+    <link rel="stylesheet" href="/global/variables.css">
+    <link rel="stylesheet" href="/global/global.css">
+    <link rel="stylesheet" href="/global/responsive.css">
+
+    <!-- Marketplace styles -->
+    <link rel="stylesheet" href="/pages/marketplace/marketplace-page.css">
+<!-- LEAKENDIA META START -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Leakendia">
 <meta property="og:title" content="Digital Services Marketplace | Leakendia">
@@ -15,5 +39,305 @@
 <meta name="twitter:image" content="https://leakendia.com/assets/images/og/leakendia-social.jpg">
 <!-- LEAKENDIA META END -->
 </head>
-<body data-page="marketplace"><div id="navbar" class="component"></div><main id="main-content" class="mp"><div class="container"><a class="btn btn-secondary" href="/marketplace/cart">View cart</a></div><section class="mp-hero"><div class="container"><p class="section-label">Leakendia / Marketplace</p><h1>Find the right service.<br><span>Fix what holds you back.</span></h1><p>Explore specialist digital services built around your business needs.</p><form id="mp-search" class="mp-search"><label class="visually-hidden" for="search">Search services</label><input id="search" name="search" type="search" maxlength="120" placeholder="Search services, audits and solutions"><button class="btn btn-primary">Search</button></form></div></section>
-<div class="container mp-layout"><aside class="mp-sidebar"><details open><summary>Categories</summary><nav id="categories" aria-label="Service categories"><p>Loading categories…</p></nav></details><details open><summary>Filters</summary><form id="filters"><label for="min">Minimum price (USD)</label><input id="min" name="min" type="number" min="0" step="0.01"><label for="max">Maximum price (USD)</label><input id="max" name="max" type="number" min="0" step="0.01"><label for="days">Maximum delivery days</label><input id="days" name="days" type="number" min="1" step="1"><button class="btn btn-secondary">Apply filters</button><button type="button" id="reset" class="mp-link">Clear all filters</button></form></details></aside><section class="mp-results" aria-labelledby="results-title"><div class="mp-toolbar"><div><p class="section-label">Browse services</p><h2 id="results-title">All services</h2><p id="status" role="status" aria-live="polite">Loading services…</p></div><label>Sort by <select id="sort"><option value="featured">Featured</option><option value="newest">Newest</option><option value="price">Lowest price</option><option value="title">Name A–Z</option></select></label></div><div id="cards" class="mp-grid"></div><div id="pagination" class="mp-pagination" hidden><button id="prev" class="btn btn-secondary">Previous</button><span id="page-number"></span><button id="next" class="btn btn-secondary">Next</button></div><noscript><p>Enable JavaScript to browse available services.</p></noscript></section></div></main><div id="footer" class="component"></div><script src="/config/component-loader.js"></script><script src="/config/page-loader.js"></script><script type="module" src="/pages/marketplace/marketplace.js"></script></body></html>
+
+<body data-page="marketplace">
+
+    <!-- Navbar -->
+    <div id="navbar" class="component"></div>
+
+    <main id="main-content" class="mp">
+
+        <!-- Marketplace Hero -->
+        <section class="mp-hero">
+            <div class="container">
+
+                <div class="mp-hero-top">
+                    <p class="section-label">LEAKENDIA / MARKETPLACE</p>
+
+                    <a class="mp-cart-link" href="/marketplace/cart">
+                        <span class="mp-cart-icon" aria-hidden="true">↗</span>
+                        View cart
+                    </a>
+                </div>
+
+                <div class="mp-hero-content">
+
+                    <div class="mp-hero-copy">
+
+                        <p class="mp-eyebrow">
+                            DIGITAL GROWTH. WITHOUT THE GUESSWORK.
+                        </p>
+
+                        <h1>
+                            Find the right service.
+                            <span>Fix what holds you back.</span>
+                        </h1>
+
+                        <p class="mp-hero-description">
+                            Explore specialist digital services designed to
+                            uncover growth opportunities, eliminate friction
+                            and improve how your business performs.
+                        </p>
+
+                        <!-- Search -->
+                        <form id="mp-search" class="mp-search">
+
+                            <label class="visually-hidden" for="search">
+                                Search services
+                            </label>
+
+                            <span class="mp-search-icon" aria-hidden="true">
+                                ⌕
+                            </span>
+
+                            <input
+                                id="search"
+                                name="search"
+                                type="search"
+                                maxlength="120"
+                                placeholder="Search services, audits and solutions"
+                            >
+
+                            <button type="submit" class="btn btn-primary">
+                                Search services
+                            </button>
+
+                        </form>
+
+                        <div class="mp-hero-meta">
+                            <span><i></i> Specialist-led services</span>
+                            <span><i></i> Built around your goals</span>
+                        </div>
+
+                    </div>
+
+                    <!-- Decorative visual -->
+                    <div class="mp-hero-visual" aria-hidden="true">
+
+                        <div class="mp-visual-orbit mp-orbit-one"></div>
+                        <div class="mp-visual-orbit mp-orbit-two"></div>
+
+                        <div class="mp-visual-core">
+                            <span class="mp-core-mark">L</span>
+                            <span class="mp-core-caption">LEAKENDIA</span>
+
+                            <span class="mp-core-status">
+                                <i></i>
+                                GROWTH INTELLIGENCE
+                            </span>
+                        </div>
+
+                        <span class="mp-visual-tag mp-tag-one">
+                            01 / IDENTIFY
+                        </span>
+
+                        <span class="mp-visual-tag mp-tag-two">
+                            02 / OPTIMIZE
+                        </span>
+
+                        <span class="mp-visual-tag mp-tag-three">
+                            03 / GROW
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="mp-hero-bottom">
+                    <span>THE LEAKENDIA SERVICE CATALOG</span>
+                    <span>FIND THE LEAK. FIX THE SYSTEM.</span>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Marketplace Catalog -->
+        <div class="container mp-layout">
+
+            <!-- Sidebar -->
+            <aside class="mp-sidebar">
+
+                <div class="mp-sidebar-heading">
+                    <span class="mp-sidebar-kicker">DISCOVER</span>
+                    <h2>Refine your search</h2>
+                    <p>Find the service that fits your needs.</p>
+                </div>
+
+                <!-- Categories -->
+                <details open class="mp-filter-group">
+
+                    <summary>
+                        <span>Categories</span>
+                        <span class="mp-summary-symbol">−</span>
+                    </summary>
+
+                    <nav
+                        id="categories"
+                        aria-label="Service categories"
+                    >
+                        <p>Loading categories…</p>
+                    </nav>
+
+                </details>
+
+                <!-- Filters -->
+                <details open class="mp-filter-group">
+
+                    <summary>
+                        <span>Filters</span>
+                        <span class="mp-summary-symbol">−</span>
+                    </summary>
+
+                    <form id="filters">
+
+                        <div class="mp-filter-field">
+                            <label for="min">Minimum price (USD)</label>
+                            <input
+                                id="min"
+                                name="min"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                placeholder="No minimum"
+                            >
+                        </div>
+
+                        <div class="mp-filter-field">
+                            <label for="max">Maximum price (USD)</label>
+                            <input
+                                id="max"
+                                name="max"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                placeholder="No maximum"
+                            >
+                        </div>
+
+                        <div class="mp-filter-field">
+                            <label for="days">Maximum delivery days</label>
+                            <input
+                                id="days"
+                                name="days"
+                                type="number"
+                                min="1"
+                                step="1"
+                                placeholder="Any duration"
+                            >
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="btn btn-secondary mp-filter-submit"
+                        >
+                            Apply filters
+                        </button>
+
+                        <button
+                            type="button"
+                            id="reset"
+                            class="mp-link"
+                        >
+                            Clear all filters
+                        </button>
+
+                    </form>
+
+                </details>
+
+                <!-- Contact prompt -->
+                <div class="mp-sidebar-note">
+                    <span class="mp-note-mark">L.</span>
+                    <p>Not sure what you need?</p>
+
+                    <a href="/contact">
+                        Talk to Leakendia <span>↗</span>
+                    </a>
+                </div>
+
+            </aside>
+
+            <!-- Results -->
+            <section
+                class="mp-results"
+                aria-labelledby="results-title"
+            >
+
+                <div class="mp-toolbar">
+
+                    <div class="mp-results-heading">
+                        <p class="mp-results-kicker">
+                            THE SERVICE CATALOG
+                        </p>
+
+                        <h2 id="results-title">All services</h2>
+
+                        <p
+                            id="status"
+                            role="status"
+                            aria-live="polite"
+                        >
+                            Loading services…
+                        </p>
+                    </div>
+
+                    <!-- Sorting -->
+                    <label class="mp-sort">
+                        <span>Sort by</span>
+
+                        <select id="sort" name="sort">
+                            <option value="featured">Featured</option>
+                            <option value="newest">Newest</option>
+                            <option value="price">Lowest price</option>
+                            <option value="title">Name A–Z</option>
+                        </select>
+                    </label>
+
+                </div>
+
+                <!-- Service cards rendered by marketplace.js -->
+                <div id="cards" class="mp-grid"></div>
+
+                <!-- Pagination -->
+                <div id="pagination" class="mp-pagination" hidden>
+
+                    <button
+                        type="button"
+                        id="prev"
+                        class="btn btn-secondary"
+                    >
+                        Previous
+                    </button>
+
+                    <span id="page-number"></span>
+
+                    <button
+                        type="button"
+                        id="next"
+                        class="btn btn-secondary"
+                    >
+                        Next
+                    </button>
+
+                </div>
+
+                <noscript>
+                    <p>Enable JavaScript to browse available services.</p>
+                </noscript>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <div id="footer" class="component"></div>
+
+    <!-- Scripts -->
+    <script src="/config/component-loader.js"></script>
+    <script src="/config/page-loader.js"></script>
+    <script type="module" src="/pages/marketplace/marketplace.js"></script>
+
+</body>
+</html>

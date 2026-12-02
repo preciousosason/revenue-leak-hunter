@@ -668,105 +668,88 @@ async function createCustomerAccount(
 
 }
 
-
 // ============================================================
-// RESOLVE OR REGISTER CUSTOMER
-//
-// Main entry point for verified email and Google authentication.
+// LINK A VERIFIED IDENTITY TO AN EXISTING CUSTOMER
 // ============================================================
 
-export async function resolveVerifiedCustomer(
-    env,
-    verifiedIdentity
-) {
+async function linkVerifiedIdentityToAccount(env, account, identity) {
+    assertAccountActive(account);
 
-    const identity = validateIdentity(
-        verifiedIdentity
-    );
-
-    // --------------------------------------------------------
-    // 1. RETURNING AUTHENTICATION IDENTITY
-    // --------------------------------------------------------
-
-    const existingIdentity = await findIdentity(
-        env,
-        identity.provider,
-        identity.subject
-    );
-
-    if (existingIdentity) {
-
-        return resolveExistingIdentity(
-            env,
-            existingIdentity,
-            identity
-        );
-
-    }
-
-    // --------------------------------------------------------
-    // 2. EXISTING REGISTERED EMAIL
-    //
-    // Do not automatically link an unfamiliar provider.
-    // Explicit account linking will require an authenticated
-    // session and fresh provider verification.
-    // --------------------------------------------------------
-
-    const existingAccount = await findAccountByEmail(
-        env,
-        identity.email
-    );
-
-    if (existingAccount) {
-
-        assertAccountActive(existingAccount);
-
+    if (account.normalized_email !== identity.email) {
         throw new AccountError(
-            "An account already exists. Sign in using your original authentication method to connect another method.",
-            "ACCOUNT_LINK_REQUIRED",
+            "Your verified email does not match this customer account.",
+            "EMAIL_CHANGE_REQUIRED",
             409
         );
-
     }
 
-    // --------------------------------------------------------
-    // 3. EXISTING LEGACY CUSTOMER
-    //
-    // Never expose historical customer data merely because
-    // an email address matches.
-    // --------------------------------------------------------
+    const providerIdentity = await env.DB.prepare(`
+        SELECT id, client_id, provider_subject
+        FROM auth_identities
+        WHERE client_id = ?
+          AND provider = ?
+        LIMIT 1
+    `)
+        .bind(account.client_id, identity.provider)
+        .first();
 
-    const legacyClients = await findLegacyClients(
-        env,
-        identity.email
-    );
+    if (providerIdentity) {
+        if (providerIdentity.provider_subject !== identity.subject) {
+            throw new AccountError(
+                "A different identity is already linked to this sign-in method.",
+                "PROVIDER_ALREADY_LINKED",
+                409
+            );
+        }
 
-    if (legacyClients.length > 0) {
-
-        throw new AccountError(
-            "An existing customer record requires secure account linking.",
-            "LEGACY_LINK_REQUIRED",
-            409
-        );
-
+        return resolveExistingIdentity(env, providerIdentity, identity);
     }
 
-    // --------------------------------------------------------
-    // 4. REGISTER NEW CUSTOMER
-    // --------------------------------------------------------
+    const identityId = generateId();
+    const timestamp = nowISO();
 
     try {
+        await env.DB.batch([
+            env.DB.prepare(`
+                INSERT INTO auth_identities (
+                    id,
+                    client_id,
+                    provider,
+                    provider_subject,
+                    email,
+                    created_at,
+                    last_used_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            `).bind(
+                identityId,
+                account.client_id,
+                identity.provider,
+                identity.subject,
+                identity.email,
+                timestamp,
+                timestamp
+            ),
 
-        return await createCustomerAccount(
-            env,
-            identity
-        );
-
+            env.DB.prepare(`
+                INSERT INTO auth_events (
+                    id,
+                    client_id,
+                    event_type,
+                    provider,
+                    created_at
+                )
+                VALUES (?, ?, ?, ?, ?)
+            `).bind(
+                generateId(),
+                account.client_id,
+                "identity_linked",
+                identity.provider,
+                timestamp
+            )
+        ]);
     } catch (error) {
-
-        // Handle simultaneous registration attempts.
-        // Database uniqueness constraints remain authoritative.
-
+        // A concurrent request may have linked an identity first.
         const concurrentIdentity = await findIdentity(
             env,
             identity.provider,
@@ -774,13 +757,164 @@ export async function resolveVerifiedCustomer(
         );
 
         if (concurrentIdentity) {
+            if (concurrentIdentity.client_id !== account.client_id) {
+                throw new AccountError(
+                    "This sign-in identity is already associated with another customer account.",
+                    "IDENTITY_ALREADY_LINKED",
+                    409
+                );
+            }
 
             return resolveExistingIdentity(
                 env,
                 concurrentIdentity,
                 identity
             );
+        }
 
+        const concurrentProviderIdentity = await env.DB.prepare(`
+            SELECT id, client_id, provider_subject
+            FROM auth_identities
+            WHERE client_id = ?
+              AND provider = ?
+            LIMIT 1
+        `)
+            .bind(account.client_id, identity.provider)
+            .first();
+
+        if (concurrentProviderIdentity) {
+            throw new AccountError(
+                "A different identity is already linked to this sign-in method.",
+                "PROVIDER_ALREADY_LINKED",
+                409
+            );
+        }
+
+        throw error;
+    }
+
+    await updateLoginActivity(
+        env,
+        account.client_id,
+        identityId,
+        identity.provider
+    );
+
+    return {
+        account: assertAccountActive(
+            await getCustomerAccount(env, account.client_id)
+        ),
+        created: false,
+        linked: true
+    };
+}
+
+
+// ============================================================
+// MIGRATE A LEGACY CUSTOMER INTO UNIFIED AUTH
+// ============================================================
+
+async function linkLegacyCustomer(env, legacyClient, identity) {
+    const existingAccount = await getCustomerAccount(
+        env,
+        legacyClient.id
+    );
+
+    if (existingAccount) {
+        return linkVerifiedIdentityToAccount(
+            env,
+            existingAccount,
+            identity
+        );
+    }
+
+    const timestamp = nowISO();
+    const identityId = generateId();
+
+    try {
+        await env.DB.batch([
+            env.DB.prepare(`
+                INSERT INTO customer_accounts (
+                    client_id,
+                    normalized_email,
+                    email_verified_at,
+                    status,
+                    avatar_url,
+                    registered_at,
+                    last_login_at,
+                    updated_at
+                )
+                VALUES (?, ?, ?, 'active', ?, ?, ?, ?)
+            `).bind(
+                legacyClient.id,
+                identity.email,
+                timestamp,
+                identity.avatarUrl,
+                timestamp,
+                timestamp,
+                timestamp
+            ),
+
+            env.DB.prepare(`
+                INSERT INTO auth_identities (
+                    id,
+                    client_id,
+                    provider,
+                    provider_subject,
+                    email,
+                    created_at,
+                    last_used_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            `).bind(
+                identityId,
+                legacyClient.id,
+                identity.provider,
+                identity.subject,
+                identity.email,
+                timestamp,
+                timestamp
+            ),
+
+            env.DB.prepare(`
+                INSERT INTO auth_events (
+                    id,
+                    client_id,
+                    event_type,
+                    provider,
+                    created_at
+                )
+                VALUES (?, ?, ?, ?, ?)
+            `).bind(
+                generateId(),
+                legacyClient.id,
+                "legacy_account_linked",
+                identity.provider,
+                timestamp
+            )
+        ]);
+    } catch (error) {
+        // Recover safely if another request completed the link first.
+        const concurrentIdentity = await findIdentity(
+            env,
+            identity.provider,
+            identity.subject
+        );
+
+        if (concurrentIdentity) {
+            if (concurrentIdentity.client_id !== legacyClient.id) {
+                throw new AccountError(
+                    "This sign-in identity is already associated with another customer account.",
+                    "IDENTITY_ALREADY_LINKED",
+                    409
+                );
+            }
+
+            return resolveExistingIdentity(
+                env,
+                concurrentIdentity,
+                identity
+            );
         }
 
         const concurrentAccount = await findAccountByEmail(
@@ -789,36 +923,127 @@ export async function resolveVerifiedCustomer(
         );
 
         if (concurrentAccount) {
-
-            assertAccountActive(concurrentAccount);
-
-            throw new AccountError(
-                "An account already exists. Secure account linking is required.",
-                "ACCOUNT_LINK_REQUIRED",
-                409
+            return linkVerifiedIdentityToAccount(
+                env,
+                concurrentAccount,
+                identity
             );
-
         }
 
-        const concurrentLegacy = await findLegacyClients(
+        throw error;
+    }
+
+    await updateLoginActivity(
+        env,
+        legacyClient.id,
+        identityId,
+        identity.provider
+    );
+
+    return {
+        account: assertAccountActive(
+            await getCustomerAccount(env, legacyClient.id)
+        ),
+        created: false,
+        linked: true
+    };
+}
+export async function resolveVerifiedCustomer(
+    env,
+    verifiedIdentity
+) {
+    const identity = validateIdentity(verifiedIdentity);
+
+    // 1. Returning customer using an already-linked identity.
+    const existingIdentity = await findIdentity(
+        env,
+        identity.provider,
+        identity.subject
+    );
+
+    if (existingIdentity) {
+        return resolveExistingIdentity(
+            env,
+            existingIdentity,
+            identity
+        );
+    }
+
+    // 2. Existing unified account.
+    // A verified second method can be attached to the same
+    // account only when its verified email matches exactly.
+    const existingAccount = await findAccountByEmail(
+        env,
+        identity.email
+    );
+
+    if (existingAccount) {
+        return linkVerifiedIdentityToAccount(
+            env,
+            existingAccount,
+            identity
+        );
+    }
+
+    // 3. Existing legacy customer.
+    const legacyClients = await findLegacyClients(
+        env,
+        identity.email
+    );
+
+    if (legacyClients.length > 1) {
+        throw new AccountError(
+            "Multiple existing customer records use this email. Manual account review is required.",
+            "LEGACY_ACCOUNT_AMBIGUOUS",
+            409
+        );
+    }
+
+    if (legacyClients.length === 1) {
+        return linkLegacyCustomer(
+            env,
+            legacyClients[0],
+            identity
+        );
+    }
+
+    // 4. No existing customer: create a new account.
+    try {
+        return await createCustomerAccount(
+            env,
+            identity
+        );
+    } catch (error) {
+        // Recover from simultaneous registration attempts.
+        const concurrentIdentity = await findIdentity(
+            env,
+            identity.provider,
+            identity.subject
+        );
+
+        if (concurrentIdentity) {
+            return resolveExistingIdentity(
+                env,
+                concurrentIdentity,
+                identity
+            );
+        }
+
+        const concurrentAccount = await findAccountByEmail(
             env,
             identity.email
         );
 
-        if (concurrentLegacy.length > 0) {
-
-            throw new AccountError(
-                "An existing customer record requires secure account linking.",
-                "LEGACY_LINK_REQUIRED",
-                409
+        if (concurrentAccount) {
+            return linkVerifiedIdentityToAccount(
+                env,
+                concurrentAccount,
+                identity
             );
-
         }
 
         throw error;
-
     }
-
 }
 
 

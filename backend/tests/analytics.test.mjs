@@ -101,6 +101,9 @@ const clientData = {
     offer: "Marketing service",
     problem: "Form conversions",
     message: "Example",
+
+    services: [],
+    serviceUnknown: true
 };
 test("duplicate retry is idempotent including session timestamps", async () => {
     const e = env(),

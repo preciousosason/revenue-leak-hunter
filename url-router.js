@@ -519,6 +519,17 @@ if (
     return env.MARKETPLACE_API.fetch(request);
 
 }
+/* ==========================================
+   ADMIN API ROUTES
+========================================== */
+
+if (
+    pathname.startsWith("/api/admin/")
+) {
+
+    return env.MARKETPLACE_API.fetch(request);
+
+}
     /* ==========================================
    MARKETPLACE PUBLIC API
 ========================================== */

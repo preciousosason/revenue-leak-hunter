@@ -99,6 +99,7 @@ export function assertTrustedHost(request, env) {
 
     const requestOrigin =
         new URL(request.url).origin;
+        
 
     if (requestOrigin !== trustedOrigin) {
 
