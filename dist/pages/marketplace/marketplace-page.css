@@ -1248,27 +1248,38 @@
     }
 }
 
+
 /* Persistent Marketplace cart shortcut */
 
 .leakendia-cart-access {
-    position: fixed;
-    z-index: 1000;
-    right: 25px;
-    bottom: 24px;
-    display: inline-flex;
+    position: fixed !important;
+    z-index: 2147483647 !important;
+    right: 25px !important;
+    bottom: 115px !important;
+
+    display: inline-flex !important;
     align-items: center;
     justify-content: center;
     gap: 11px;
+
     min-height: 49px;
     padding: 0 16px;
-    color: #fff;
-    background: #171717;
-    border: 1px solid rgba(255,255,255,.17);
+
+    color: #fff !important;
+    background: #171717 !important;
+    border: 1px solid rgba(255,59,48,.7);
     border-radius: 999px;
-    box-shadow: 0 12px 35px rgba(0,0,0,.4);
+
+    box-shadow: 0 12px 35px rgba(0,0,0,.5);
+
     font-size: 12px;
     font-weight: 750;
     text-decoration: none;
+
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+
     transition:
         transform .2s ease,
         border-color .2s ease,
@@ -1276,9 +1287,9 @@
 }
 
 .leakendia-cart-access:hover {
-    color: #fff;
-    background: #211615;
-    border-color: rgba(255,59,48,.7);
+    color: #fff !important;
+    background: #211615 !important;
+    border-color: #ff3b30;
     transform: translateY(-3px);
 }
 
@@ -1303,8 +1314,8 @@
 
 @media (max-width: 600px) {
     .leakendia-cart-access {
-        right: 14px;
-        bottom: 15px;
+        right: 14px !important;
+        bottom: 100px !important;
         min-height: 46px;
         padding: 0 13px;
     }

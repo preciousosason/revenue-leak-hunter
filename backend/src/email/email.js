@@ -143,3 +143,93 @@ export async function sendAuthVerificationEmail(
     });
 
 }
+
+function escapeEmailHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[char]);
+}
+
+export async function sendAdminRequestAlert(env, {
+    notificationId,
+    recipientEmail,
+    orderReference,
+    customerName,
+    customerEmail,
+    business,
+    website,
+    requirements,
+    items = [],
+    createdAt
+}) {
+    const rows = items.map(item => `
+        <tr>
+            <td style="padding:12px;border-bottom:1px solid #252a34">
+                ${escapeEmailHtml(item.service_title)}
+                <br><small>${escapeEmailHtml(item.offer_name)}</small>
+            </td>
+            <td style="padding:12px;border-bottom:1px solid #252a34">
+                ${escapeEmailHtml(item.quantity)}
+            </td>
+        </tr>
+    `).join('');
+
+    const ref = escapeEmailHtml(orderReference);
+    const name = escapeEmailHtml(customerName || 'Customer');
+    const requirementsText = escapeEmailHtml(
+        requirements || 'No additional requirements supplied.'
+    );
+
+    const html = `
+      <div style="background:#101116;padding:32px;font-family:Arial,sans-serif;color:#f5f5f5">
+        <div style="max-width:640px;margin:auto;background:#181a22;padding:28px;border:1px solid #30333d;border-radius:14px">
+          <p style="color:#ff5148;font-weight:bold;letter-spacing:2px">LEAKENDIA</p>
+          <h1 style="font-size:25px">New service request</h1>
+          <p>A customer has submitted a new service request.</p>
+          <div style="padding:16px;background:#222530;border-radius:10px;margin:20px 0">
+            <p style="color:#aeb4c2;margin:0 0 6px">Request reference</p>
+            <strong style="font-size:20px">${ref}</strong>
+          </div>
+          <h3>Customer</h3>
+          <p>${name}<br>${escapeEmailHtml(customerEmail)}</p>
+          <p><strong>Business:</strong> ${escapeEmailHtml(business || 'Not provided')}</p>
+          <p><strong>Website:</strong> ${escapeEmailHtml(website || 'Not provided')}</p>
+          <h3>Selected services</h3>
+          <table style="width:100%;border-collapse:collapse">
+            ${rows || '<tr><td>No service items found.</td></tr>'}
+          </table>
+          <h3>Requirements</h3>
+          <p style="white-space:pre-wrap;line-height:1.6">${requirementsText}</p>
+          <p style="color:#9299a8;font-size:12px">Submitted: ${escapeEmailHtml(createdAt || '')}</p>
+          <p style="margin-top:28px">
+            <a href="https://leakendia.com/pages/admin/index.html"
+               style="background:#ff3b30;color:white;padding:12px 18px;text-decoration:none;border-radius:8px;font-weight:bold">
+               Open admin dashboard
+            </a>
+          </p>
+        </div>
+      </div>`;
+
+    const text = [
+        `New Leakendia service request: ${orderReference}`,
+        `Customer: ${customerName || 'Customer'} (${customerEmail || ''})`,
+        `Business: ${business || 'Not provided'}`,
+        `Website: ${website || 'Not provided'}`,
+        `Requirements: ${requirements || 'None supplied'}`,
+        ...items.map(item =>
+            `${item.service_title} / ${item.offer_name} / Qty ${item.quantity}`
+        )
+    ].join('\n');
+
+    return deliver(env, {
+        email: recipientEmail || env.ADMIN_REQUEST_EMAIL || 'precious@leakendia.com',
+        subject: `New service request: ${orderReference}`,
+        html,
+        text,
+        idempotencyKey: `admin-service-request/${notificationId}`
+    });
+}

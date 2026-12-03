@@ -1,3 +1,5 @@
+import { dispatchAdminRequestEmails } from "./admin/request-email-outbox.js";
+
 import {
     handleFileLibrary
 } from "./marketplace/file-library.js";
@@ -79,7 +81,12 @@ import {
 
 
 export default {
-    async scheduled(event, env, ctx) { ctx.waitUntil(cleanupAnalytics(env)); },
+   async scheduled(event, env, ctx) {
+    ctx.waitUntil(Promise.all([
+        cleanupAnalytics(env),
+        dispatchAdminRequestEmails(env)
+    ]));
+},
     async fetch(request, env) {
         const url = new URL(request.url);
         const pathname = url.pathname;

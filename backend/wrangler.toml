@@ -13,6 +13,7 @@ bucket_name = "revenue-leak-hunter-files"
 
 # Raw session retention; lead records remain with attribution detached.
 [vars]
+ADMIN_REQUEST_EMAIL = "precious@leakendia.com"
 ANALYTICS_RETENTION_DAYS = "180"
 ANALYTICS_ALLOWED_ORIGINS = "https://revenue-leak-hunter.pages.dev,https://leakendia.com,https://www.leakendia.com"
 OUTREACH_SENDER_EMAIL = "precious@leakendia.com"
@@ -20,4 +21,4 @@ GOOGLE_OAUTH_REDIRECT_URI = "https://revenue-leak-hunter-api.preciousosason.work
 AUTH_PUBLIC_ORIGIN = "https://leakendia.com"
 CUSTOMER_GOOGLE_REDIRECT_URI = "https://leakendia.com/api/auth/google/callback"
 [triggers]
-crons = ["17 3 * * *"]
+crons = ["*/5 * * * *"]
