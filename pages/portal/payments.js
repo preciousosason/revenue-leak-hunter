@@ -1,103 +1,452 @@
-import {
-    loadPaymentInstructions,
-    showPaymentInstructions
-} from './payment-instructions.js';
 
+import { loadPaymentInstructions } from './payment-instructions.js';
 
-export async function renderPayments(root,current){
- const base='/api/marketplace/payments';
- const add=(tag,text,parent=root)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;};
- async function load(){const response=await fetch(base,{cache:'no-store'}),data=await response.json();if(!response.ok||!data.success)throw Error(data.error||'Unable to load payments');let instructions;
+const base = '/api/marketplace/payments';
 
-try {
+const add = (tag, text, parent, className) => {
+    const element = document.createElement(tag);
 
-    instructions = await loadPaymentInstructions();
+    if (text !== undefined) element.textContent = text;
+    if (className) element.className = className;
 
-} catch {
+    parent.append(element);
+    return element;
+};
 
-    instructions = new Map();
+const money = (amount, currency) =>
+    new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency
+    }).format((Number(amount) || 0) / 100);
 
+async function fetchLedger() {
+    const response = await fetch(base, {
+        credentials: 'same-origin',
+        cache: 'no-store'
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Unable to load your payment ledger.');
+    }
+
+    return data.ledgers || [];
 }
 
-if (!current()) return;
+function paymentState(ledger) {
+    if (ledger.balance_minor <= 0) {
+        return {
+            label: 'Fully paid',
+            className: 'paid'
+        };
+    }
 
-root.replaceChildren();;add('h2','Payments');const refreshButton = add(
-    'button',
-    'Refresh payment status'
-);
+    if (ledger.verified_minor >= ledger.deposit_minor) {
+        return {
+            label: 'Deposit satisfied',
+            className: 'paid'
+        };
+    }
 
-refreshButton.type = 'button';
+    if (ledger.verified_minor > 0) {
+        return {
+            label: 'Partially paid',
+            className: ''
+        };
+    }
 
-refreshButton.onclick = async () => {
+    if (ledger.pending_minor > 0) {
+        return {
+            label: 'Payment under review',
+            className: ''
+        };
+    }
 
-    refreshButton.disabled = true;
+    return {
+        label: 'Awaiting payment',
+        className: ''
+    };
+}
 
-    try {
+function metric(parent, label, amount, currency, emphasis = false) {
+    const box = add(
+        'div',
+        undefined,
+        parent,
+        'customer-payment-metric' + (emphasis ? ' emphasis' : '')
+    );
 
-        await load();
+    add('span', label, box);
+    add('strong', money(amount, currency), box);
 
-    } catch (error) {
+    return box;
+}
 
-        if (current()) {
+function createPaymentHistory(parent, payments, currency) {
+    const section = add(
+        'section',
+        undefined,
+        parent,
+        'customer-payment-history'
+    );
 
-            add(
-                'p',
-                error.message ||
-                'Unable to refresh payments.'
-            );
+    add('h4', 'Payment activity', section);
 
+    if (!payments.length) {
+        add('p', 'No payment submissions yet.', section, 'customer-payment-footnote');
+        return;
+    }
+
+    for (const payment of payments) {
+        const row = add('div', undefined, section, 'customer-payment-entry');
+
+        const left = add('div', undefined, row);
+        add('strong', money(payment.amount_minor, currency), left);
+        add('div', payment.reference, left);
+
+        const right = add('div', undefined, row);
+        add('strong', payment.status.toUpperCase(), right);
+        add('div', payment.created_at, right);
+
+        if (payment.review_note) {
+            add('div', payment.review_note, right);
         }
 
-    } finally {
+        const link = add('a', 'Download submitted evidence', right);
+        link.href =
+            '/api/marketplace/payment-evidence/' +
+            encodeURIComponent(payment.id);
 
-        refreshButton.disabled = false;
-
+        link.target = '_blank';
+        link.rel = 'noopener';
     }
-};if(!data.ledgers.length)add('p','No accepted quotations yet.');
- for(const q of data.ledgers){const section=add('section','');section.className='workspace-session';const money=n=>new Intl.NumberFormat(undefined,{style:'currency',currency:q.currency}).format(n/100);add('h3','Quotation '+q.quotation_id,section);for(const [label,value] of [['Total',q.total_minor],['Verified',q.verified_minor],['Pending',q.pending_minor],['Outstanding',q.balance_minor],['Deposit remaining',q.deposit_remaining_minor]])add('p',label+': '+money(value),section);
- for(const p of q.payments){const line=add('div','',section);add('p',money(p.amount_minor)+' · '+p.reference+' · '+p.status,line);if(p.review_note)add('p',p.review_note,line);const a=add('a','Download receipt',line);a.href='/api/marketplace/payment-evidence/'+encodeURIComponent(p.id);}
- const paymentStatus =
-    q.balance_minor <= 0
-        ? 'Fully paid'
-        : q.deposit_remaining_minor <= 0
-            ? 'Deposit satisfied'
-            : q.verified_minor > 0
-                ? 'Partially paid'
-                : 'Awaiting payment';
+}
 
-const statusLabel = add(
-    'strong',
-    paymentStatus,
-    section
-);
+function createPaymentForm(parent, ledger, instructions, reload) {
+    if (ledger.balance_minor <= 0) return;
 
-statusLabel.style.display = 'block';
-statusLabel.style.marginBottom = '12px';
+    const section = add(
+        'section',
+        undefined,
+        parent,
+        'customer-payment-submit'
+    );
 
-if (q.balance_minor <= 0) {
-
-    statusLabel.style.color = '#22c55e';
-
-} else if (q.deposit_remaining_minor <= 0) {
-
-    statusLabel.style.color = '#22c55e';
+    add('h4', 'Submit payment evidence', section);
 
     add(
         'p',
-        'Payment requirements for project activation have been satisfied.',
+        'Transfer funds using the verified instructions above, then submit the transaction reference and receipt. Your balance changes only after Leakendia verifies the payment.',
         section
     );
 
-} else {
+    const instructionText = instructions.get(ledger.currency);
 
-    statusLabel.style.color = '#eab308';
+    if (!instructionText) {
+        add(
+            'p',
+            'No active payment instructions are configured for this currency. Contact Leakendia before transferring funds.',
+            section,
+            'customer-payment-note'
+        );
 
-}if(q.balance_minor<=0)continue;
- showPaymentInstructions(
-    section,
-    instructions,
-    q.currency
-); add('p','Submit evidence only after arranging payment with Leakendia. A receipt is not confirmation of payment.',section);
- const form=add('form','',section);const field=(label,type)=>{const l=add('label',label,form);const i=add('input','',l);i.type=type;i.required=true;return i;};const amount=field('Amount ('+q.currency+')','number');amount.min='0.01';amount.step='0.01';amount.max=String(q.balance_minor/100);const reference=field('Transaction reference','text');reference.maxLength=200;const receipt=field('Receipt (PDF, PNG, JPEG; max 5 MB)','file');receipt.accept='.pdf,.png,.jpg,.jpeg';const b=add('button','Submit payment evidence',form);b.type='submit';const status=add('p','',form);status.setAttribute('role','status');form.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{const f=new FormData();f.set('quotation_id',q.quotation_id);f.set('amount_minor',String(Math.round(Number(amount.value)*100)));f.set('reference',reference.value);f.set('receipt',receipt.files[0]);const r=await fetch(base+'/submit',{method:'POST',body:f});const j=await r.json();if(!r.ok||!j.success)throw Error(j.error||'Submission failed');await load();}catch(e){status.textContent=e.message;b.disabled=false;}};
- }}try{await load();}catch(e){if(current())add('p',e.message);}
+        return;
+    }
+
+    const form = add('form', undefined, section);
+    const fields = add(
+        'div',
+        undefined,
+        form,
+        'customer-payment-form-grid'
+    );
+
+    const amountLabel = add('label', 'Amount paid (' + ledger.currency + ')', fields);
+    const amount = add('input', undefined, amountLabel);
+
+    amount.type = 'number';
+    amount.required = true;
+    amount.min = '0.01';
+    amount.step = '0.01';
+    amount.max = String(ledger.balance_minor / 100);
+
+    const suggestedAmount = ledger.deposit_remaining_minor > 0
+        ? Math.min(ledger.deposit_remaining_minor, ledger.balance_minor)
+        : ledger.balance_minor;
+
+    amount.value = (suggestedAmount / 100).toFixed(2);
+
+    const referenceLabel = add('label', 'Bank transaction reference', fields);
+    const reference = add('input', undefined, referenceLabel);
+
+    reference.type = 'text';
+    reference.required = true;
+    reference.maxLength = 200;
+    reference.autocomplete = 'off';
+    reference.placeholder = 'Enter the actual transaction reference';
+
+    const receiptLabel = add(
+        'label',
+        'Payment receipt (PDF, PNG or JPEG, max 5 MB)',
+        form
+    );
+
+    const receipt = add('input', undefined, receiptLabel);
+    receipt.type = 'file';
+    receipt.accept = '.pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg';
+    receipt.required = true;
+
+    const submit = add('button', 'Submit payment evidence →', form);
+    submit.type = 'submit';
+
+    const message = add('p', '', form, 'customer-payment-note');
+    message.setAttribute('role', 'status');
+    message.setAttribute('aria-live', 'polite');
+
+    form.onsubmit = async event => {
+        event.preventDefault();
+
+        if (submit.disabled) return;
+
+        const amountMinor = Math.round(Number(amount.value) * 100);
+
+        if (
+            !Number.isSafeInteger(amountMinor) ||
+            amountMinor < 1 ||
+            amountMinor > ledger.balance_minor
+        ) {
+            message.textContent = 'Enter an amount within your outstanding balance.';
+            return;
+        }
+
+        if (!receipt.files?.[0]) {
+            message.textContent = 'Choose your payment receipt.';
+            return;
+        }
+
+        const file = receipt.files[0];
+
+        if (file.size > 5 * 1024 * 1024) {
+            message.textContent = 'The receipt must be 5 MB or smaller.';
+            return;
+        }
+
+        submit.disabled = true;
+        message.textContent = 'Uploading evidence securely…';
+
+        try {
+            const formData = new FormData();
+
+            formData.set('quotation_id', ledger.quotation_id);
+            formData.set('amount_minor', String(amountMinor));
+            formData.set('reference', reference.value.trim());
+            formData.set('receipt', file);
+
+            const response = await fetch(base + '/submit', {
+                method: 'POST',
+                credentials: 'same-origin',
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.error || 'Unable to submit payment evidence.'
+                );
+            }
+
+            message.textContent =
+                'Evidence submitted. Your payment is pending verification.';
+
+            await reload();
+
+        } catch (error) {
+            message.textContent = error.message;
+            submit.disabled = false;
+        }
+    };
+}
+
+function renderLedger(root, ledger, instructions, reload) {
+    const card = add(
+        'article',
+        undefined,
+        root,
+        'customer-payment-card'
+    );
+
+    const header = add(
+        'header',
+        undefined,
+        card,
+        'customer-payment-card-head'
+    );
+
+    const title = add('div', undefined, header);
+
+    add('span', 'ACCEPTED QUOTATION / FINANCIAL RECORD', title, 'customer-payment-kicker');
+    add('h3', 'Quotation ' + ledger.quotation_id, title);
+    add('p', 'Request ' + ledger.request_id, title);
+
+    const state = paymentState(ledger);
+
+    add(
+        'span',
+        state.label,
+        header,
+        'customer-payment-state ' + state.className
+    );
+
+    const metrics = add(
+        'div',
+        undefined,
+        card,
+        'customer-payment-balance'
+    );
+
+    metric(metrics, 'Quotation total', ledger.total_minor, ledger.currency);
+    metric(metrics, 'Verified funds', ledger.verified_minor, ledger.currency);
+    metric(metrics, 'Pending review', ledger.pending_minor, ledger.currency);
+    metric(metrics, 'Outstanding balance', ledger.balance_minor, ledger.currency, true);
+
+    const depositRemaining = Math.max(
+        0,
+        ledger.deposit_minor - ledger.verified_minor
+    );
+
+    metric(
+        metrics,
+        'Deposit remaining',
+        depositRemaining,
+        ledger.currency
+    );
+
+    const history = createPaymentHistory(
+        card,
+        ledger.payments || [],
+        ledger.currency
+    );
+
+    if (ledger.balance_minor <= 0) {
+        add(
+            'p',
+            'Your quotation has been fully paid. No further payment submission is required.',
+            card,
+            'customer-payment-footnote'
+        );
+
+        return;
+    }
+
+    const instructionsText = instructions.get(ledger.currency);
+
+    if (instructionsText) {
+        const panel = add(
+            'section',
+            undefined,
+            card,
+            'customer-payment-instructions'
+        );
+
+        add('h4', 'Verified payment instructions · ' + ledger.currency, panel);
+        add('p', instructionsText, panel);
+    }
+
+    createPaymentForm(card, ledger, instructions, reload);
+
+    add(
+        'p',
+        'Important: submitting evidence does not confirm payment. Your balance updates only after an administrator verifies that funds have arrived.',
+        card,
+        'customer-payment-footnote'
+    );
+}
+
+export async function renderPayments(root, current) {
+    root.replaceChildren();
+    root.classList.add('customer-payment-center');
+
+    const hero = add(
+        'header',
+        undefined,
+        root,
+        'customer-payment-hero'
+    );
+
+    add('span', 'PRIVATE PORTAL / FINANCIAL OVERVIEW', hero, 'customer-payment-kicker');
+    add('h2', 'Payment center', hero);
+
+    add(
+        'p',
+        'Track accepted quotations, deposits, verified payments and outstanding balances. Submit evidence after making a transfer.',
+        hero
+    );
+
+    const list = add(
+        'div',
+        undefined,
+        root,
+        'customer-payment-list'
+    );
+
+    async function load() {
+        list.replaceChildren();
+
+        add('p', 'Loading financial records…', list, 'customer-payment-footnote');
+
+        const [ledgers, instructions] = await Promise.all([
+            fetchLedger(),
+            loadPaymentInstructions().catch(() => new Map())
+        ]);
+
+        if (!current()) return;
+
+        list.replaceChildren();
+
+        if (!ledgers.length) {
+            const empty = add(
+                'section',
+                undefined,
+                list,
+                'customer-payment-empty'
+            );
+
+            add('h3', 'No accepted quotations yet', empty);
+
+            add(
+                'p',
+                'When you accept a quotation, its payment schedule and balance will appear here.',
+                empty
+            );
+
+            return;
+        }
+
+        for (const ledger of ledgers) {
+            renderLedger(list, ledger, instructions, load);
+        }
+    }
+
+    try {
+        await load();
+    } catch (error) {
+        if (!current()) return;
+
+        list.replaceChildren();
+
+        const message = add(
+            'p',
+            error.message || 'Unable to load payment records.',
+            list,
+            'customer-payment-note'
+        );
+
+        const retry = add('button', 'Retry', list);
+        retry.type = 'button';
+        retry.onclick = () => load().catch(e => {
+            if (current()) message.textContent = e.message;
+        });
+    }
 }

@@ -1,0 +1,360 @@
+
+/* LEAKENDIA / QUOTATION STUDIO */
+
+.quote-admin {
+    --quote-red: #ff3b30;
+    --quote-panel: #111416;
+    --quote-panel-raised: #171b1e;
+    --quote-line: rgba(255,255,255,.1);
+    --quote-muted: #8c969d;
+    display: grid;
+    gap: 20px;
+    color: #edf1f3;
+}
+
+.quote-admin-header,
+.quote-history,
+.quote-builder {
+    min-width: 0;
+    padding: 22px;
+    background:
+        radial-gradient(ellipse at 100% 0%, rgba(255,59,48,.065), transparent 42%),
+        var(--quote-panel);
+    border: 1px solid var(--quote-line);
+    border-radius: 13px;
+}
+
+.quote-kicker {
+    display: block;
+    margin-bottom: 9px;
+    color: #ff7169;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .16em;
+}
+
+.quote-admin-header h3,
+.quote-builder h4,
+.quote-history h4 {
+    margin: 0;
+    color: #f3f5f6;
+    font-size: 19px;
+    letter-spacing: -.035em;
+}
+
+.quote-subtitle {
+    margin: 7px 0 0;
+    color: var(--quote-muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.quote-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 17px;
+}
+
+.quote-section-head h4 {
+    margin: 0;
+    color: #f3f5f6;
+    font-size: 16px;
+}
+
+.quote-section-head .quote-kicker {
+    margin: 0;
+}
+
+.quote-history-list {
+    display: grid;
+    gap: 10px;
+}
+
+.quote-history-card {
+    padding: 15px;
+    background: #171b1e;
+    border: 1px solid var(--quote-line);
+    border-radius: 9px;
+}
+
+.quote-history-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.quote-history-top strong {
+    color: #f3f5f6;
+    font-size: 10px;
+    letter-spacing: .1em;
+}
+
+.quote-history-card > p,
+.quote-history-card details p {
+    margin: 10px 0 0;
+    color: #a5afb5;
+    font-size: 11px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.quote-history-card details {
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px solid var(--quote-line);
+}
+
+.quote-history-card summary {
+    color: #ff8179;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.quote-status {
+    padding: 6px 9px;
+    border: 1px solid var(--quote-line);
+    border-radius: 999px;
+    color: #c7d0d5;
+    background: #20272b;
+    font-size: 8px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+}
+
+.quote-status-accepted {
+    color: #8ee0ac;
+    background: rgba(45,170,95,.1);
+    border-color: rgba(45,170,95,.3);
+}
+
+.quote-status-declined,
+.quote-status-superseded {
+    color: #b3bbc0;
+}
+
+.quote-status-revision_requested {
+    color: #ffd28a;
+    border-color: rgba(255,190,80,.25);
+    background: rgba(255,190,80,.08);
+}
+
+.quote-builder {
+    display: grid;
+    gap: 22px;
+}
+
+.quote-settings {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.quote-field {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+    color: #aab3b9;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.quote-field input,
+.quote-field select,
+.quote-field textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 41px;
+    padding: 10px 11px;
+    color: #f1f3f4;
+    background: #0c0f11;
+    border: 1px solid #30383d;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 11px;
+}
+
+.quote-field textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.quote-field input:focus,
+.quote-field select:focus,
+.quote-field textarea:focus {
+    border-color: rgba(255,59,48,.75);
+    outline: 2px solid rgba(255,59,48,.1);
+}
+
+.quote-items-section {
+    min-width: 0;
+}
+
+.quote-add-item,
+.quote-remove-item,
+.quote-issue-button {
+    min-height: 38px;
+    padding: 9px 13px;
+    border: 1px solid rgba(255,59,48,.35);
+    border-radius: 7px;
+    color: #fff;
+    background: rgba(255,59,48,.12);
+    font-size: 10px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.quote-add-item:hover,
+.quote-remove-item:hover {
+    background: rgba(255,59,48,.22);
+}
+
+.quote-item-rows {
+    display: grid;
+    gap: 10px;
+}
+
+.quote-item-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 90px minmax(120px, 160px) auto;
+    align-items: end;
+    gap: 10px;
+    padding: 13px;
+    background: #171b1e;
+    border: 1px solid var(--quote-line);
+    border-radius: 9px;
+}
+
+.quote-live-preview {
+    padding: 18px;
+    background:
+        linear-gradient(130deg, rgba(255,59,48,.1), transparent 60%),
+        #0c0f11;
+    border: 1px solid rgba(255,59,48,.22);
+    border-radius: 10px;
+}
+
+.quote-preview-grid {
+    display: grid;
+    gap: 11px;
+    margin-top: 14px;
+}
+
+.quote-preview-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    color: #aab3b9;
+    font-size: 11px;
+}
+
+.quote-preview-row strong {
+    color: #f3f5f6;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.quote-preview-row:last-child {
+    padding-top: 12px;
+    border-top: 1px solid var(--quote-line);
+}
+
+.quote-preview-row:last-child strong {
+    color: #ff8179;
+}
+
+.quote-builder-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.quote-builder-message {
+    flex: 1;
+    min-width: 180px;
+    margin: 0;
+    color: #ffb0aa;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.quote-issue-button {
+    min-width: 175px;
+    min-height: 44px;
+    background: var(--quote-red);
+    border-color: var(--quote-red);
+}
+
+.quote-issue-button:hover {
+    background: #e82e25;
+}
+
+.quote-issue-button:disabled,
+.quote-add-item:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.quote-empty {
+    color: var(--quote-muted);
+    font-size: 11px;
+}
+
+.quote-error {
+    color: #ff9e97;
+    font-size: 11px;
+}
+
+.quote-response-note {
+    color: #ffb0aa !important;
+}
+
+@media(max-width:850px) {
+    .quote-settings {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width:600px) {
+    .quote-admin-header,
+    .quote-history,
+    .quote-builder {
+        padding: 16px;
+    }
+
+    .quote-section-head {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .quote-item-row {
+        grid-template-columns: minmax(0, 1fr) minmax(75px, .35fr);
+    }
+
+    .quote-item-row .quote-field:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .quote-remove-item {
+        grid-column: 1 / -1;
+    }
+
+    .quote-settings {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .quote-issue-button {
+        width: 100%;
+    }
+
+    .quote-builder-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}

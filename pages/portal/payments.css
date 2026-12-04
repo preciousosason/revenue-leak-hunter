@@ -1,0 +1,40 @@
+/* Leakendia Batch 6 / Customer payment center */
+.customer-payment-center {display:grid;gap:17px;min-width:0;color:#edf1f3}
+.customer-payment-hero {padding:23px;background:radial-gradient(ellipse at 90% 0%,rgba(255,59,48,.12),transparent 44%),#111;border:1px solid rgba(255,255,255,.1);border-radius:13px}
+.customer-payment-kicker {display:block;margin-bottom:8px;color:#ff7169;font-size:9px;font-weight:800;letter-spacing:.16em}
+.customer-payment-hero h2 {margin:0;color:#f4f5f6;font-size:clamp(24px,4vw,34px);letter-spacing:-.045em}
+.customer-payment-hero p {max-width:650px;margin:9px 0 0;color:#999;font-size:11px;line-height:1.8}
+.customer-payment-list {display:grid;gap:14px}
+.customer-payment-card {padding:20px;background:linear-gradient(145deg,rgba(255,59,48,.045),transparent 55%),#111;border:1px solid rgba(255,255,255,.1);border-radius:12px;min-width:0}
+.customer-payment-card-head {display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:15px;border-bottom:1px solid rgba(255,255,255,.09)}
+.customer-payment-card-head h3 {margin:0;color:#f3f3f3;font-size:16px;overflow-wrap:anywhere}
+.customer-payment-card-head p {margin:6px 0 0;color:#888;font-size:9px}
+.customer-payment-balance {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:15px}
+.customer-payment-metric {padding:12px;background:#171717;border:1px solid rgba(255,255,255,.07);border-radius:8px;min-width:0}
+.customer-payment-metric span {display:block;color:#888;font-size:8px;letter-spacing:.08em;text-transform:uppercase}
+.customer-payment-metric strong {display:block;margin-top:7px;color:#f3f3f3;font-size:clamp(13px,2vw,18px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.customer-payment-metric.emphasis strong {color:#ff8179}
+.customer-payment-state {display:inline-flex;margin-top:13px;padding:6px 9px;color:#ffd28a;background:rgba(255,190,80,.08);border:1px solid rgba(255,190,80,.22);border-radius:999px;font-size:8px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.customer-payment-state.paid {color:#8ee0ac;background:rgba(45,170,95,.1);border-color:rgba(45,170,95,.25)}
+.customer-payment-history {display:grid;gap:8px;margin-top:17px}
+.customer-payment-history h4,.customer-payment-instructions h4,.customer-payment-submit h4 {margin:0 0 9px;color:#eee;font-size:12px}
+.customer-payment-entry {display:flex;justify-content:space-between;gap:12px;padding:11px 12px;background:#171717;border:1px solid rgba(255,255,255,.07);border-radius:7px;color:#aaa;font-size:10px}
+.customer-payment-entry strong {color:#eee;text-align:right}
+.customer-payment-instructions {margin-top:17px;padding:15px;background:#171717;border:1px solid rgba(255,255,255,.08);border-radius:9px}
+.customer-payment-instructions p {margin:0;color:#b5bdc2;font-size:11px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.customer-payment-submit {display:grid;gap:11px;margin-top:14px;padding:16px;background:#0d1012;border:1px solid rgba(255,255,255,.09);border-radius:9px}
+.customer-payment-submit>p {margin:0;color:#929ba1;font-size:10px;line-height:1.7}
+.customer-payment-form-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.customer-payment-submit label {display:grid;gap:7px;color:#aab3b9;font-size:10px;font-weight:700}
+.customer-payment-submit input {width:100%;min-height:40px;padding:9px 10px;color:#eee;background:#191d20;border:1px solid #343c41;border-radius:7px;font:inherit;font-size:10px}
+.customer-payment-submit input[type=file] {padding:8px}
+.customer-payment-submit input:focus {outline:2px solid rgba(255,59,48,.12);border-color:#ff7169}
+.customer-payment-submit button {min-height:43px;padding:10px 14px;color:#fff;background:#ff3b30;border:1px solid #ff3b30;border-radius:7px;font-size:10px;font-weight:800;cursor:pointer}
+.customer-payment-submit button:disabled {opacity:.5;cursor:not-allowed}
+.customer-payment-note {margin:0;color:#ffaaa5;font-size:10px;line-height:1.7}
+.customer-payment-empty {padding:40px 20px;text-align:center;background:#111;border:1px dashed rgba(255,255,255,.15);border-radius:11px}
+.customer-payment-empty h3 {margin:0 0 7px;color:#eee;font-size:17px}
+.customer-payment-empty p {margin:0;color:#929292;font-size:11px;line-height:1.7}
+.customer-payment-footnote {color:#858585;font-size:9px;line-height:1.7}
+@media(max-width:720px){.customer-payment-balance{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.customer-payment-card,.customer-payment-hero{padding:15px}.customer-payment-card-head{flex-direction:column}.customer-payment-form-grid{grid-template-columns:1fr}.customer-payment-entry{align-items:flex-start;flex-direction:column}.customer-payment-entry strong{text-align:left}}

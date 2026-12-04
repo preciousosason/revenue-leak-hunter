@@ -3,7 +3,7 @@ import { json } from "../utils/response.js";
 import { createId } from "../utils/ids.js";
 const reply = (data, status=200) => { const r=json(data,status); r.headers.set("Cache-Control","no-store"); return r; };
 export async function handleCustomerProfile(request, env) {
- const match = new URL(request.url).pathname.match(/^\/api\/admin\/customer-profile\/([a-zA-Z0-9_-]{1,128})(?:\/(status|revoke|conversation|notes|activity))?$/);
+const match = new URL(request.url).pathname.match(/^\/api\/admin\/customer-profile\/([a-zA-Z0-9_-]{1,128})(?:\/(status|revoke|conversation|notes|activity|requests))?$/);
  if (!match) return null;
  if (!await authenticateAdmin(request,env)) return reply({success:false,error:"Admin authentication required."},401);
  const [,id,action]=match;
@@ -15,6 +15,44 @@ export async function handleCustomerProfile(request, env) {
   const sessions=await db.prepare("SELECT COUNT(*) AS count FROM customer_sessions WHERE client_id=? AND revoked_at IS NULL AND expires_at>?").bind(id,new Date().toISOString()).first();
   return reply({success:true,customer,conversations:conversations.results||[],activeSessions:sessions.count});
  }
+ if (action === "requests" && request.method === "GET") {
+    const rows = await db.prepare(`
+        SELECT
+            id,
+            order_reference,
+            conversation_id,
+            requirements,
+            status,
+            created_at,
+            updated_at
+        FROM service_requests
+        WHERE client_id = ?
+        ORDER BY created_at DESC, id DESC
+        LIMIT 100
+    `).bind(id).all();
+
+    const requests = rows.results || [];
+
+    for (const item of requests) {
+        const result = await db.prepare(`
+            SELECT
+                offer_id,
+                service_title,
+                offer_name,
+                model,
+                price_minor,
+                currency,
+                quantity
+            FROM service_request_items
+            WHERE request_id = ?
+            ORDER BY service_title
+        `).bind(item.id).all();
+
+        item.items = result.results || [];
+    }
+
+    return reply({ success: true, requests });
+}
  if(action==="notes" && request.method==="GET") {
   const rows=await db.prepare("SELECT id,note,created_at FROM customer_internal_notes WHERE client_id=? ORDER BY created_at DESC,id DESC LIMIT 100").bind(id).all();
   return reply({success:true,notes:rows.results||[]});

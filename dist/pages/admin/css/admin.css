@@ -28,7 +28,7 @@
 /* ---------------------------------------------------------
    ADMIN PAGES
    --------------------------------------------------------- */
-
+@import url("./pages/quotations.css");
 @import url("./pages/dashboard.css");
 @import url("./pages/clients.css");
 @import url("./pages/conversations.css?v=20261005-notify2");
@@ -36,6 +36,7 @@
 @import url("./pages/states.css");
 @import url("./pages/reviews.css");
 @import url("./pages/analytics.css");
+@import url("./pages/payments.css");
 @import url("./pages/outreach.css?v=20261005-phase1-complete");
 
 /* Final visual polish shared across views */
