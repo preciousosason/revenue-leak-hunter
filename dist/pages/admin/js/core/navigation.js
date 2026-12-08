@@ -15,6 +15,7 @@ let loadOutreachHandler = null;
 let loadMarketplaceHandler = null;
 let loadPaymentsHandler = null;
 let loadProjectsHandler = null;
+let loadOperationsDashboardHandler = null;
 
 
 export function configureNavigation({
@@ -24,7 +25,7 @@ export function configureNavigation({
     loadNotifications,
     loadAnalytics,
     loadOutreach,
-    loadMarketplace, loadPayments,loadProjects
+loadMarketplace, loadPayments,loadProjects, loadOperationsDashboard
 } = {}) {
 
     stopConversationPollingHandler =
@@ -48,6 +49,7 @@ export function configureNavigation({
     loadMarketplace || null;
     loadPaymentsHandler = loadPayments || null;
     loadProjectsHandler = loadProjects || null;
+    loadOperationsDashboardHandler = loadOperationsDashboard || null;
 
 }
 
@@ -236,6 +238,10 @@ projects: "Projects",
         loadReviewsHandler?.();
 
     }
+
+    if (view === "overview") {
+    loadOperationsDashboardHandler?.();
+}
 
 
     if (

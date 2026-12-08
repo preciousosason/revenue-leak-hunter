@@ -22,6 +22,15 @@ export const SESSION_MAX_AGE =
 export const OAUTH_MAX_AGE =
     60 * 10;
 
+    export const ADMIN_SESSION_COOKIE =
+    "__Host-leakendia_admin";
+
+export const LOCAL_ADMIN_SESSION_COOKIE =
+    "leakendia_admin_local";
+
+export const ADMIN_SESSION_MAX_AGE =
+    60 * 60 * 12;
+
 // ============================================================
 // LOCAL DEVELOPMENT DETECTION
 // ============================================================
@@ -155,6 +164,36 @@ export function clearSessionCookie(request) {
     return serializeCookie(
         request,
         getSessionCookieName(request),
+        "",
+        0
+    );
+}
+export function getAdminSessionCookieName(request) {
+    return isLocalDevelopment(request)
+        ? LOCAL_ADMIN_SESSION_COOKIE
+        : ADMIN_SESSION_COOKIE;
+}
+
+export function createAdminSessionCookie(request, token) {
+    return serializeCookie(
+        request,
+        getAdminSessionCookieName(request),
+        token,
+        ADMIN_SESSION_MAX_AGE
+    );
+}
+
+export function readAdminSessionCookie(request) {
+    return readCookie(
+        request,
+        getAdminSessionCookieName(request)
+    );
+}
+
+export function clearAdminSessionCookie(request) {
+    return serializeCookie(
+        request,
+        getAdminSessionCookieName(request),
         "",
         0
     );

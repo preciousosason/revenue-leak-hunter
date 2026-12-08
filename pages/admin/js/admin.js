@@ -1,4 +1,5 @@
 import {loadPayments} from "./views/payments.js";
+import { loadOperationsDashboard } from "./views/operations-dashboard.js";
 import { loadProjects } from "./views/projects.js";
 /* =========================================================
    ADMIN CONTROL SYSTEM
@@ -68,6 +69,10 @@ import {
     initAnalytics,
     loadAnalytics
 } from "./views/analytics.js";
+import {
+    initBusinessIntelligence,
+    loadBusinessIntelligence
+} from "./views/business-intelligence.js";
 
 import { initOutreach, loadOutreach } from "./views/outreach.js";
 
@@ -154,6 +159,11 @@ async function loadMarketplace() {
     }
 
 }
+
+async function loadAllAnalytics() {
+    await loadAnalytics();
+    await loadBusinessIntelligence();
+}
 /* =========================================================
    MODULE CONNECTIONS
    ========================================================= */
@@ -168,11 +178,11 @@ configureNavigation({
 
     loadNotifications,
 
-    loadAnalytics,
+    loadAnalytics: loadAllAnalytics,
 
     loadOutreach,
 
-    loadMarketplace, loadPayments, loadProjects
+  loadMarketplace, loadPayments, loadProjects, loadOperationsDashboard
 
 });
 
@@ -255,6 +265,8 @@ initReviews();
 initNotifications();
 
 initAnalytics();
+
+initBusinessIntelligence();
 
 initOutreach();
 

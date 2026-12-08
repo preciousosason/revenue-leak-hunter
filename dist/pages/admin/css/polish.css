@@ -155,3 +155,334 @@ table tbody tr:hover {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* =========================================================
+   BATCH 10: PROJECT DELIVERY & TEAM OPERATIONS
+========================================================= */
+
+.project-ops-panel {
+    margin: 18px 0;
+    padding: 20px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 12px;
+    background: linear-gradient(145deg,#171717,#101010);
+}
+
+.project-ops-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.project-ops-heading h3 {
+    margin: 0 0 5px;
+    color: #f2f2f2;
+}
+
+.project-ops-heading p,
+.project-ops-meta {
+    margin: 0;
+    color: #929292;
+    font-size: 11px;
+}
+
+.project-ops-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(145px,1fr));
+    align-items: end;
+    gap: 10px;
+    margin: 14px 0;
+    padding: 14px;
+    background: #111;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 9px;
+}
+
+.project-field {
+    display: grid;
+    gap: 6px;
+    color: #999;
+    font-size: 10px;
+}
+
+.project-field input,
+.project-field select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 10px;
+    color: #eee;
+    background: #1b1b1b;
+    border: 1px solid #393939;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.project-field input:focus,
+.project-field select:focus {
+    outline: 1px solid #ff3b30;
+    border-color: #ff3b30;
+}
+
+.project-ops-form button,
+.project-ops-panel button {
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 1px solid #414141;
+    border-radius: 6px;
+    background: #242424;
+    color: #eee;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.project-ops-form button:hover,
+.project-ops-panel button:hover {
+    border-color: #ff3b30;
+}
+
+.project-ops-form button.project-action-primary {
+    background: #ff3b30;
+    border-color: #ff3b30;
+    color: #fff;
+    font-weight: 750;
+}
+
+.project-ops-panel button.project-action-danger {
+    color: #ff928b;
+    border-color: rgba(255,59,48,.25);
+}
+
+.project-team-roster {
+    display: grid;
+    gap: 7px;
+    margin-top: 12px;
+}
+
+.project-team-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    background: #111;
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 7px;
+}
+
+.project-team-row strong,
+.project-team-row small {
+    display: block;
+}
+
+.project-team-row strong {
+    font-size: 11px;
+    color: #eee;
+}
+
+.project-team-row small {
+    margin-top: 3px;
+    color: #888;
+    font-size: 9px;
+}
+
+.project-status-active,
+.project-status-inactive {
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .1em;
+}
+
+.project-status-active {
+    color: #78d39a;
+}
+
+.project-status-inactive {
+    color: #888;
+}
+
+.project-ops-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 8px 0 15px;
+}
+
+.project-ops-inline {
+    display: grid;
+    grid-template-columns: minmax(180px,1fr) auto;
+    align-items: end;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.project-ops-subheading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255,255,255,.09);
+}
+
+.project-ops-subheading h4 {
+    margin: 0;
+    color: #eee;
+    font-size: 12px;
+}
+
+.project-ops-subheading span {
+    color: #888;
+    font-size: 10px;
+}
+
+.project-task-row {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    gap: 12px;
+    margin: 10px 0;
+    padding: 13px;
+    background: #111;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 8px;
+}
+
+.project-task-detail strong {
+    color: #eee;
+    font-size: 12px;
+}
+
+.project-task-detail p {
+    margin: 5px 0;
+    color: #999;
+    font-size: 10px;
+    white-space: pre-wrap;
+}
+
+.project-task-flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 8px;
+}
+
+.project-task-flags span {
+    padding: 4px 7px;
+    background: #202020;
+    border-radius: 4px;
+    color: #aaa;
+    font-size: 8px;
+    font-weight: 750;
+}
+
+.project-task-flags .project-priority-urgent,
+.project-task-flags .project-overdue {
+    color: #ff8b83;
+    background: rgba(255,59,48,.12);
+}
+
+.project-task-flags .project-priority-high {
+    color: #f0bb76;
+}
+
+.project-task-flags .project-priority-low {
+    color: #888;
+}
+
+.project-task-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(115px,1fr));
+    align-items: end;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,.07);
+}
+
+.project-task-controls .project-field {
+    font-size: 9px;
+}
+
+.project-task-controls button {
+    align-self: end;
+}
+
+.project-task-form {
+    margin-top: 14px;
+}
+
+.project-ops-details {
+    margin-top: 14px;
+    padding: 11px 13px;
+    background: #111;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 7px;
+}
+
+.project-ops-details summary {
+    color: #ddd;
+    font-size: 10px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.project-milestone-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    color: #aaa;
+    font-size: 10px;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+}
+
+.project-milestone-actions {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin: 4px 0 8px;
+}
+
+.project-milestone-actions button {
+    min-height: 28px;
+    padding: 5px 8px;
+    font-size: 9px;
+}
+
+.project-activity-line {
+    padding: 7px 0;
+    color: #999;
+    font-size: 9px;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+}
+
+.project-ops-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,.08);
+}
+
+@media(max-width:600px) {
+    .project-ops-panel {
+        padding: 14px;
+    }
+
+    .project-ops-inline {
+        grid-template-columns: 1fr;
+    }
+
+    .project-team-row {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .project-task-controls {
+        grid-template-columns: 1fr 1fr;
+    }
+}

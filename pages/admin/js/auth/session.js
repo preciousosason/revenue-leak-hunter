@@ -1,27 +1,14 @@
-import {
-    API_URL,
-    SESSION_KEY
-} from "../core/config.js";
-
-import {
-    getAdminSession,
-    setAdminSession
-} from "../core/state.js";
+import { setAdminSession } from '../core/state.js';
 
 import {
     api,
     setExpiredSessionHandler
-} from "../core/api.js";
-
+} from '../core/api.js';
 
 let stopConversationPollingHandler = null;
-
 let closeSidebarHandler = null;
-
 let closeConversationContextHandler = null;
-
 let showDashboardHandler = null;
-
 
 export function configureSession({
     stopConversationPolling,
@@ -29,141 +16,71 @@ export function configureSession({
     closeConversationContextPanel,
     showDashboard
 } = {}) {
-
     stopConversationPollingHandler =
         stopConversationPolling || null;
 
-    closeSidebarHandler =
-        closeSidebar || null;
+    closeSidebarHandler = closeSidebar || null;
 
     closeConversationContextHandler =
         closeConversationContextPanel || null;
 
-    showDashboardHandler =
-        showDashboard || null;
-
+    showDashboardHandler = showDashboard || null;
 }
-
 
 export function handleExpiredSession() {
-
     stopConversationPollingHandler?.();
 
-    setAdminSession(
-        null
-    );
+    setAdminSession(null);
 
-    sessionStorage.removeItem(
-        SESSION_KEY
-    );
+    const dashboard = document.getElementById('admin-dashboard');
+    const loginScreen = document.getElementById('admin-login');
 
-    const dashboard =
-        document.getElementById(
-            "admin-dashboard"
-        );
-
-    const loginScreen =
-        document.getElementById(
-            "admin-login"
-        );
-
-    if (dashboard) {
-        dashboard.hidden = true;
-    }
-
-    if (loginScreen) {
-        loginScreen.hidden = false;
-    }
+    if (dashboard) dashboard.hidden = true;
+    if (loginScreen) loginScreen.hidden = false;
 
     closeSidebarHandler?.();
-
     closeConversationContextHandler?.();
-
 }
 
-
-setExpiredSessionHandler(
-    handleExpiredSession
-);
-
+setExpiredSessionHandler(handleExpiredSession);
 
 export function logoutLocal() {
-
     handleExpiredSession();
-
 }
 
-
 export async function logout() {
-
     stopConversationPollingHandler?.();
 
-    const session =
-        getAdminSession();
-
     try {
-
-        if (session) {
-
-            await fetch(
-                `${API_URL}/api/admin/logout`,
-                {
-                    method: "POST",
-
-                    headers: {
-                        "Authorization":
-                            `Bearer ${session}`
-                    }
-                }
-            );
-
-        }
-
+        await fetch('/api/admin/logout', {
+            method: 'POST',
+            credentials: 'same-origin',
+            cache: 'no-store'
+        });
     } catch {
-        // Local logout still happens.
+        // Local logout still happens if the network is unavailable.
     }
 
     logoutLocal();
-
 }
 
-
 export async function restoreSession() {
-
-    const stored =
-        sessionStorage.getItem(
-            SESSION_KEY
-        );
-
-    if (!stored) {
-        return false;
-    }
-
-    setAdminSession(
-        stored
-    );
-
     try {
-
-        await api(
-            "/api/admin/me"
-        );
+        await api('/api/admin/me', {
+            method: 'GET'
+        });
 
         showDashboardHandler?.();
 
         return true;
 
     } catch (error) {
-
-        console.warn(
-            "Stored admin session could not be restored:",
-            error
-        );
+        if (error?.message) {
+            console.info('No active admin session:', error.message);
+        }
 
         logoutLocal();
 
         return false;
-
     }
-
 }

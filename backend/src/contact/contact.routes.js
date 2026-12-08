@@ -1,6 +1,6 @@
 import {
     handleContact
-} from "./contact.js";
+} from "./contact-v2.js";
 
 export async function handleContactRoutes(
     request,

@@ -7,6 +7,7 @@ import {
 import {
     handleAdminQueues
 } from "./marketplace/admin-queues.js";
+import { handleOperationsDashboard } from "./marketplace/operations-dashboard.js";
 import {
     handleStorageAudit
 } from "./marketplace/storage-audit.js";
@@ -16,6 +17,7 @@ import {
 import { handlePaymentEvidence } from "./marketplace/payment-evidence.js";
 import { handlePayments } from "./marketplace/payments.js";
 import { handleProjects } from "./marketplace/projects.js";
+import { dispatchNotificationEmails, handleNotificationEngine } from "./notifications/engine.js";
 import {
     handleProjectReviews
 } from "./marketplace/project-reviews.js";
@@ -81,10 +83,11 @@ import {
 
 
 export default {
-   async scheduled(event, env, ctx) {
+async scheduled(event, env, ctx) {
     ctx.waitUntil(Promise.all([
         cleanupAnalytics(env),
-        dispatchAdminRequestEmails(env)
+        dispatchAdminRequestEmails(env),
+        dispatchNotificationEmails(env)
     ]));
 },
     async fetch(request, env) {
@@ -128,6 +131,12 @@ const adminQueuesResponse =
 if (adminQueuesResponse) {
     return adminQueuesResponse;
 }
+const operationsDashboardResponse =
+    await handleOperationsDashboard(request, env);
+
+if (operationsDashboardResponse) {
+    return operationsDashboardResponse;
+}
     const storageAuditResponse =
     await handleStorageAudit(request, env);
 
@@ -165,6 +174,12 @@ if (customerInsightsResponse) {
 
 if (businessNotificationsResponse) {
     return businessNotificationsResponse;
+}
+const notificationEngineResponse =
+    await handleNotificationEngine(request, env);
+
+if (notificationEngineResponse) {
+    return notificationEngineResponse;
 }
             const paymentNotificationsResponse =
     await handlePaymentNotifications(request, env);

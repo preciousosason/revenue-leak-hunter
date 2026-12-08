@@ -42,6 +42,10 @@ import {
 } from "./email-notifications.js";
 
 import { handleAdminOutreachRoutes } from "./outreach.js";
+import {
+    assertSameOrigin,
+    authJSON
+} from "../auth/security.js";
 
 export async function handleAdminRoutes(
     request,
@@ -49,7 +53,20 @@ export async function handleAdminRoutes(
 ) {
     const url =
         new URL(request.url);
-
+if (
+    url.pathname.startsWith("/api/admin/") &&
+    !["GET", "HEAD", "OPTIONS"].includes(request.method)
+) {
+    try {
+        assertSameOrigin(request, env);
+    } catch (error) {
+        return authJSON({
+            success: false,
+            error: error.message ||
+                "Request origin is not permitted."
+        }, error.status || 403);
+    }
+}
     const profileResponse = await handleCustomerProfile(request, env);
     if (profileResponse) return profileResponse;
 

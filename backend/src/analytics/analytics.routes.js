@@ -9,7 +9,7 @@ import {
     handleAdminAnalyticsLeads
 } from "./admin.js";
 
-
+import { handleAdminBusinessAnalytics } from "./business.js";
 /* =========================================================
    ANALYTICS ROUTES
 ========================================================= */
@@ -69,7 +69,12 @@ export async function handleAnalyticsRoutes(
         );
 
     }
-
+if (
+    path === "/api/admin/analytics/business" &&
+    method === "GET"
+) {
+    return handleAdminBusinessAnalytics(request, env);
+}
 
     /* =====================================================
        ADMIN JOURNEYS

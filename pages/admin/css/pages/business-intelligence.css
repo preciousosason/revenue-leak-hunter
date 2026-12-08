@@ -1,0 +1,28 @@
+/* Leakendia Batch 11: commercial reporting layer */
+.bi-shell { margin-top: 24px; }
+.bi-header { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+.bi-header h3 { margin:5px 0; color:var(--color-text,#f2f2f2); font-size:22px; letter-spacing:-.04em; }
+.bi-header p,.bi-header-meta { color:var(--a-muted,#929292); font-size:11px; }
+.bi-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:18px 0; }
+.bi-metric { min-width:0; padding:15px; background:linear-gradient(145deg,#171717,#101010); border:1px solid rgba(255,255,255,.09); border-radius:9px; }
+.bi-metric span,.bi-metric small { display:block; color:#999; font-size:10px; line-height:1.5; }
+.bi-metric strong { display:block; margin:9px 0 5px; color:#f4f4f4; font-size:clamp(16px,2vw,23px); line-height:1.25; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.bi-metric small { color:#777; font-size:9px; }
+.bi-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:18px 0; }
+.bi-grid>.analytics-panel { min-width:0; }
+.bi-delivery-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.bi-delivery-grid .bi-metric { padding:11px; }
+.bi-delivery-grid .bi-metric strong { font-size:19px; }
+.bi-table-wrap { width:100%; overflow-x:auto; }
+.bi-table { width:100%; border-collapse:collapse; font-size:10px; }
+.bi-table th { padding:10px 8px; color:#999; text-align:left; font-weight:700; border-bottom:1px solid rgba(255,255,255,.12); white-space:nowrap; }
+.bi-table td { padding:10px 8px; color:#ddd; border-bottom:1px solid rgba(255,255,255,.06); vertical-align:top; }
+.bi-table td:first-child { color:#f1f1f1; }
+.bi-empty,.bi-error { padding:12px; color:#999; font-size:11px; }
+.bi-error { color:#ff928b; }
+.bi-definitions { margin:16px 0; padding:13px 15px; background:#111; border:1px solid rgba(255,255,255,.09); border-radius:8px; }
+.bi-definitions summary { color:#ddd; font-size:11px; font-weight:700; cursor:pointer; }
+.bi-definitions p { color:#929292; font-size:10px; line-height:1.7; }
+.bi-export-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:15px; }
+@media(max-width:850px) { .bi-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .bi-grid { grid-template-columns:1fr; } }
+@media(max-width:480px) { .bi-metrics { grid-template-columns:1fr 1fr; gap:8px; } .bi-metric { padding:11px; } .bi-metric strong { font-size:16px; } .bi-delivery-grid { grid-template-columns:1fr 1fr; } }

@@ -190,6 +190,26 @@ export function getFilteredClients() {
             if (filter === "registered" && !client.account_status) return false;
             if (filter === "legacy" && client.account_status) return false;
             if (filter === "restricted" && !["suspended", "disabled"].includes(client.account_status)) return false;
+            if (["prospect", "lifecycle_registered", "lifecycle_client"].includes(filter)) {
+    const expected = filter === "lifecycle_registered"
+        ? "registered"
+        : filter === "lifecycle_client"
+            ? "client"
+            : "prospect";
+
+    if (
+        (client.lifecycle_stage ||
+            (client.account_status ? "registered" : "prospect")) !== expected
+    ) return false;
+}
+
+if (filter === "follow_up_due") {
+    if (
+        !client.follow_up_at ||
+        client.follow_up_status !== "scheduled" ||
+        Date.parse(client.follow_up_at) > Date.now()
+    ) return false;
+}
             if (!searchTerm) {
                 return true;
             }
@@ -201,7 +221,10 @@ export function getFilteredClients() {
                 client.website,
                 client.auth_providers,
                 client.account_status,
-                client.id
+                client.id,
+                client.lifecycle_stage,
+                client.crm_owner,
+                client.customer_tags,
             ]
                 .filter(Boolean)
                 .join(" ")
@@ -527,6 +550,18 @@ export function renderClients() {
 
                                 <span class="client-data muted">${escapeHTML(client.account_status ? `Verified · ${client.auth_providers || "Unknown provider"}` : "Legacy contact")}</span>
                                 <span class="client-data muted">${escapeHTML(client.registered_at ? `Registered: ${client.registered_at}` : "Not registered")}</span>
+                                <span class="client-data muted">
+    ${escapeHTML(`Stage: ${client.lifecycle_stage || (client.account_status ? "registered" : "prospect")}`)}
+    ${client.crm_owner ? ` · Owner: ${escapeHTML(client.crm_owner)}` : ""}
+</span>
+
+${client.customer_tags
+    ? `<span class="client-data muted">Tags: ${escapeHTML(client.customer_tags)}</span>`
+    : ""}
+
+${client.follow_up_status === "scheduled" && client.follow_up_at
+    ? `<span class="client-data muted">Follow-up: ${escapeHTML(client.follow_up_at)}</span>`
+    : ""}
                                 ${renderServiceSummary(client.services)}
                             </div>
 

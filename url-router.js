@@ -51,7 +51,7 @@ const ROUTES = {
 
   "/blog": "/pages/blog/blog.html",
 
-  "/contact": "/pages/contact/contact.html",
+ "/contact": "/pages/contact/contact-v2.html",
 
   "/sign-in": "/pages/sign-in/sign-in.html",
 
@@ -94,7 +94,7 @@ const ALIASES = {
     // Legacy extensionless URLs
     "/pages/about/about": "/about",
     "/pages/blog/blog": "/blog",
-    "/pages/contact/contact": "/contact",
+    "/pages/contact/contact-v2": "/contact",
     "/pages/reviews/reviews": "/reviews",
     "/pages/portfolio/portfolio": "/case-studies",
     "/pages/services/services": "/services",
@@ -103,7 +103,7 @@ const ALIASES = {
     "/services/services": "/services",
     "/about/about": "/about",
     "/blog/blog": "/blog",
-    "/contact/contact": "/contact",
+    "/contact/contact-v2": "/contact",
     "/reviews/reviews": "/reviews",
     "/portfolio/portfolio": "/case-studies"
 };
@@ -506,6 +506,14 @@ export default {
     const url = new URL(request.url);
 
     const pathname = url.pathname;
+
+    /* ==========================================
+   CONTACT API
+========================================== */
+
+if (pathname === "/api/contact") {
+    return env.MARKETPLACE_API.fetch(request);
+}
 /* ==========================================
    UNIFIED CUSTOMER AUTHENTICATION API
 ========================================== */

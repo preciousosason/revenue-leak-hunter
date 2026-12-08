@@ -9,6 +9,7 @@ import {
 import {
     renderNotificationCenter
 } from "./customer-insights.js";
+import { renderNotificationPreferences } from "./notification-preferences.js";
 import { renderQuotations } from "./quotations.js";
 import { renderRequests } from "./requests.js";
 import Auth from "/global/auth/auth-state.js";
@@ -57,6 +58,11 @@ if (view === "reviews") {
 if (view === "notifications") {
 
     renderNotificationCenter(
+        extra,
+        () => ticket === generation
+    );
+
+    renderNotificationPreferences(
         extra,
         () => ticket === generation
     );

@@ -1,72 +1,60 @@
-import { authenticateCustomer } from "../auth/sessions.js";
-import { readSessionCookie } from "../auth/cookies.js";
-import { assertTrustedHost, assertSameOrigin } from "../auth/security.js";
 
-export async function authenticateSession(
-    request,
-    env
-) {
-    if (new URL(request.url).pathname.startsWith("/api/portal/")) {
+import { authenticateCustomer } from '../auth/sessions.js';
+import { readSessionCookie } from '../auth/cookies.js';
+import { readAdminCookie } from '../auth/admin-cookies.js';
+import {
+    assertTrustedHost,
+    assertSameOrigin
+} from '../auth/security.js';
+import { sha256 } from '../auth/crypto.js';
+
+export async function authenticateSession(request, env) {
+    if (new URL(request.url).pathname.startsWith('/api/portal/')) {
         if (readSessionCookie(request)) {
             assertTrustedHost(request, env);
-            if (!["GET", "HEAD"].includes(request.method)) {
+
+            if (!['GET', 'HEAD'].includes(request.method)) {
                 assertSameOrigin(request, env);
             }
+
             const customer = await authenticateCustomer(request, env);
-            return customer ? { ...customer, id: customer.session_id } : null;
+
+            return customer
+                ? { ...customer, id: customer.session_id }
+                : null;
         }
     }
-    const authorization =
-        request.headers.get(
-            "Authorization"
-        );
 
-    if (
-        !authorization ||
-        !authorization.startsWith("Bearer ")
-    ) {
-        return null;
-    }
+    // Legacy customer bearer authentication is retained in Phase 1.
+    const authorization = request.headers.get('Authorization');
 
-    const sessionId =
-        authorization
-            .substring(7)
-            .trim();
+    if (!authorization?.startsWith('Bearer ')) return null;
 
-    if (!sessionId) {
-        return null;
-    }
+    const sessionId = authorization.substring(7).trim();
 
-    const session =
-        await env.DB
-            .prepare(
-                `SELECT
-                    sessions.id,
-                    sessions.client_id,
-                    sessions.expires_at
-                 FROM sessions
-                 WHERE sessions.id = ?
-                   AND NOT EXISTS (SELECT 1 FROM customer_accounts a WHERE a.client_id = sessions.client_id AND a.status != 'active')`
-            )
-            .bind(sessionId)
-            .first();
+    if (!sessionId) return null;
 
-    if (!session) {
-        return null;
-    }
+    const session = await env.DB.prepare(`
+        SELECT
+            sessions.id,
+            sessions.client_id,
+            sessions.expires_at
+        FROM sessions
+        WHERE sessions.id = ?
+          AND NOT EXISTS (
+              SELECT 1
+              FROM customer_accounts a
+              WHERE a.client_id = sessions.client_id
+                AND a.status != 'active'
+          )
+    `).bind(sessionId).first();
 
-    if (
-        new Date(
-            session.expires_at
-        ).getTime() <= Date.now()
-    ) {
-        await env.DB
-            .prepare(
-                `DELETE FROM sessions
-                 WHERE id = ?`
-            )
-            .bind(sessionId)
-            .run();
+    if (!session) return null;
+
+    if (Date.parse(session.expires_at) <= Date.now()) {
+        await env.DB.prepare(`
+            DELETE FROM sessions WHERE id = ?
+        `).bind(sessionId).run();
 
         return null;
     }
@@ -74,59 +62,31 @@ export async function authenticateSession(
     return session;
 }
 
-export async function authenticateAdmin(
-    request,
-    env
-) {
-    const authorization =
-        request.headers.get(
-            "Authorization"
-        );
+export async function authenticateAdmin(request, env) {
+    const token = readAdminCookie(request);
 
-    if (
-        !authorization ||
-        !authorization.startsWith("Bearer ")
-    ) {
-        return null;
+    if (!token) return null;
+
+    assertTrustedHost(request, env);
+
+    if (!['GET', 'HEAD'].includes(request.method)) {
+        assertSameOrigin(request, env);
     }
 
-    const sessionId =
-        authorization
-            .substring(7)
-            .trim();
+    const tokenHash = await sha256(token);
 
-    if (!sessionId) {
-        return null;
-    }
+    const session = await env.DB.prepare(`
+        SELECT id, expires_at
+        FROM admin_sessions
+        WHERE id = ?
+    `).bind(tokenHash).first();
 
-    const session =
-        await env.DB
-            .prepare(
-                `SELECT
-                    id,
-                    expires_at
-                 FROM admin_sessions
-                 WHERE id = ?`
-            )
-            .bind(sessionId)
-            .first();
+    if (!session) return null;
 
-    if (!session) {
-        return null;
-    }
-
-    if (
-        new Date(
-            session.expires_at
-        ).getTime() <= Date.now()
-    ) {
-        await env.DB
-            .prepare(
-                `DELETE FROM admin_sessions
-                 WHERE id = ?`
-            )
-            .bind(sessionId)
-            .run();
+    if (Date.parse(session.expires_at) <= Date.now()) {
+        await env.DB.prepare(`
+            DELETE FROM admin_sessions WHERE id = ?
+        `).bind(tokenHash).run();
 
         return null;
     }

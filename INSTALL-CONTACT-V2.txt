@@ -1,0 +1,68 @@
+LEAKENDIA CONTACT INVESTIGATION V2
+=================================
+
+WHAT THIS PACKAGE ADDS
+----------------------
+New files only:
+
+pages/contact/contact-v2.html
+pages/contact/contact-v2.css
+pages/contact/contact-v2.js
+pages/contact/modules/discovery.js
+pages/contact/modules/validation.js
+pages/contact/modules/submission.js
+backend/src/contact/contact-v2.js
+
+The old Contact page, old stylesheet, old script, and old backend handler remain untouched as rollback files.
+
+INSTALLATION
+------------
+1. Extract the ZIP into the Leakendia project root. Preserve the folder paths.
+
+2. Edit backend/src/contact/contact.routes.js.
+   Change only its import from:
+       from "./contact.js";
+   to:
+       from "./contact-v2.js";
+   Leave the route handler itself unchanged.
+
+3. Edit url-router.js.
+   A. Change the route-map entry:
+       "/contact": "/pages/contact/contact.html",
+      to:
+       "/contact": "/pages/contact/contact-v2.html",
+
+   B. Before the existing unified customer authentication API block, add:
+       if (pathname === "/api/contact") {
+           return env.MARKETPLACE_API.fetch(request);
+       }
+
+   Do not alter existing auth, portal, admin, or marketplace routing.
+
+4. Run the normal build from the project root:
+       npm run build
+
+5. Test locally before deployment:
+       npx wrangler dev
+   Confirm /contact loads and submits through /api/contact on the same origin.
+
+BACKEND BEHAVIOUR
+-----------------
+- A returning email reuses its existing clients.id.
+- A new email creates one clients record.
+- No raw portal token is returned or displayed.
+- The legacy clients.token_hash column remains populated with a hash of a random, undisclosed value because the current schema requires it.
+- Existing conversations and customer data are not deleted or migrated.
+- Each inquiry creates a new conversation and message, records selected service interests, and creates the existing notification/analytics records.
+- A verified customer sign-in can subsequently link to the existing legacy client through the existing unified-auth account-linking path.
+
+IMPORTANT LIMITS
+----------------
+This package removes token issuance from the Contact submission flow. It does NOT by itself complete the wider customer-authentication cutover or disable every legacy token-login endpoint elsewhere in the portal. That is a separate migration and must be regression-tested before disabling old sessions.
+
+VERIFICATION PERFORMED
+----------------------
+- Node syntax checks passed for the new frontend modules and backend handler.
+- The existing site build script copied the new page, stylesheet, script, and modules into dist successfully.
+- No production deployment was performed.
+- A real D1 integration test and browser end-to-end test have not yet been performed. Run those against the local Worker before production deployment.
