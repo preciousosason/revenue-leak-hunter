@@ -55,11 +55,20 @@ if (form) {
     });
     back.addEventListener("click", () => goTo(current - 1));
 
-    form.addEventListener("submit", async event => {
-        event.preventDefault();
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    console.log("[Leakendia] Submit button clicked.");
+
         const errors = validateStep(3, form, selected(), unknown.checked);
+
+            console.log("[Leakendia] Validation:", errors);
+
         if (errors.length) return showError(errors[0]);
-        if (form.elements.companyWebsiteConfirm.value) return;
+     if (form.elements.extra_field_7f3a?.value?.trim()) {
+    console.warn("[Leakendia] Honeypot triggered.");
+    return;
+}
         submit.disabled = true;
         submit.textContent = "Submitting investigation…";
         showError("");
